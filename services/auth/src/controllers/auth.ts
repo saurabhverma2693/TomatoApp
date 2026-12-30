@@ -14,8 +14,8 @@ export const loginUser = TryCatch(async(req,res)=>{
                 image:picture,
             });
         }
-const token =  jwt.sign({user }, process.env.JWT_SECRET as string, 
-    {expiresIn:"15d"});
+const token = jwt.sign({ sub: user._id.toString() }, process.env.JWT_SECRET as string,
+    { expiresIn: "15d" });
     res.status(200).json({
         message:"Logged Success",   
         token,
@@ -48,8 +48,18 @@ if(!user){
     });
 }
 
-const token = jwt.sign({user}, process.env.JWT_SECRET as string, {
+const token = jwt.sign({ sub: user._id.toString() }, process.env.JWT_SECRET as string, {
     expiresIn:"15d",
 });
 res.json({user, token});
+});
+
+
+export const myProfile = TryCatch(async (req: AuthenticatedRequest, res) => {
+    if (!req.user) {
+        res.status(401).json({ message: 'Please login first' });
+        return;
+    }
+
+    res.json(req.user);
 });
